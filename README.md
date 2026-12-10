@@ -6,53 +6,40 @@
 <meta name="claude:search" content="Online catalogue for Saravana Super Store. Customers browse products, open a detail page with price, discount, specifications, warranty, star ratings and reviews. The shop admin logs in to add, edit and delete products and run a connection check. Looks like a simple e-commerce storefront.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-:root{--bg:#F5F1FA;--tint:#E0D4F2;--card:#fff;--tx:#2A2145;--mu:#6F6688;--pr:#5B4B8A;--ok:#2F7D5B;--bd:#DCD0EE;color-scheme:light}
-*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",system-ui,Roboto,sans-serif;background:var(--bg);color:var(--tx);line-height:1.5}
-header{position:sticky;top:0;z-index:5;background:var(--tint);color:var(--tx);padding:12px 18px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--bd)}
-header h1{font-size:1.15rem;margin:0;cursor:pointer;flex:1;min-width:150px;font-weight:600;letter-spacing:.2px}
+:root{--bg:#f5f6fa;--card:#fff;--tx:#1b1f2a;--mu:#6b7280;--pr:#e8590c;--ok:#15803d;--bd:#e5e7eb}
+@media (prefers-color-scheme:dark){:root{--bg:#12151c;--card:#1b2030;--tx:#eef0f6;--mu:#9aa3b5;--bd:#2c3347}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+header{position:sticky;top:0;z-index:5;background:var(--pr);color:#fff;padding:12px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+header h1{font-size:1.15rem;margin:0;cursor:pointer;flex:1;min-width:150px}
 button,input,select,textarea{font:inherit}
-.btn{background:var(--pr);color:#fff;border:0;border-radius:999px;padding:9px 18px;cursor:pointer;transition:.15s}
-.btn:hover{filter:brightness(1.12)}
-.btn.alt{background:transparent;color:var(--tx);border:1px solid var(--bd)}
-header .btn{padding:7px 14px;font-size:.85rem}
-.wrap{max-width:1100px;margin:auto;padding:18px 16px}
-.hero{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-bottom:18px}
-.hero .big{background:var(--tint);border-radius:24px;padding:26px;display:flex;align-items:center;gap:14px;grid-row:span 2}
-.hero h2{margin:0 0 6px;font-size:1.7rem;line-height:1.2}.hero p{margin:0 0 14px;color:var(--mu)}
-.orb{width:110px;height:110px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;flex:none}
-.orb i{width:56px;height:56px;border-radius:18px;background:var(--pr);display:block}
-.mini{border-radius:20px;padding:16px;background:var(--card);border:1px solid var(--bd)}
-.mini.acc{background:var(--pr);color:#fff;border:0}.mini b{font-size:1.3rem;display:block}.mini span{font-size:.85rem;opacity:.85}
-@media(max-width:700px){.hero{grid-template-columns:1fr}.hero .big{grid-row:auto;flex-direction:column;align-items:flex-start}.orb{display:none}}
-.bar{margin-bottom:12px}
-input,select,textarea{padding:11px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);width:100%}
-input:focus,textarea:focus{outline:2px solid var(--pr);outline-offset:1px}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:8px}
-.chip{flex:none;background:var(--tint);color:var(--tx);border:0;border-radius:999px;padding:7px 16px;cursor:pointer;font-size:.9rem}
-.chip.on{background:var(--pr);color:#fff}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;overflow:hidden;cursor:pointer;position:relative;transition:.2s}
-.card:hover{transform:translateY(-3px);box-shadow:0 10px 24px #5b4b8a22}
-.card img,.ph{width:100%;aspect-ratio:1;object-fit:cover;background:var(--tint);display:block}
-.in{padding:12px}.card h3{font-size:.98rem;margin:0 0 2px}.ta{color:var(--mu);font-size:.82rem}
-.badge{position:absolute;top:10px;left:10px;background:var(--pr);color:#fff;font-size:.75rem;padding:3px 10px;border-radius:999px}
-.price{font-weight:700;font-size:1.05rem;color:var(--pr)}.old{color:var(--mu);text-decoration:line-through;font-size:.85rem;margin-left:6px}
-.stars{color:#c9993a;letter-spacing:1px}
-.det{display:grid;grid-template-columns:1fr 1fr;gap:24px;background:var(--card);border:1px solid var(--bd);border-radius:24px;padding:18px}
-.det img{width:100%;border-radius:18px;object-fit:cover;aspect-ratio:1}
+.btn{background:var(--pr);color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer}
+.btn.alt{background:transparent;color:inherit;border:1px solid var(--bd)}
+header .btn{background:#fff;color:var(--pr);padding:7px 10px;font-size:.85rem}
+.wrap{max-width:1100px;margin:auto;padding:16px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+input,select,textarea{padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);width:100%}
+.bar input{flex:2;min-width:180px}.bar select{flex:1;min-width:140px;width:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;overflow:hidden;cursor:pointer;position:relative}
+.card img,.ph{width:100%;aspect-ratio:1;object-fit:cover;background:#8884;display:block}
+.in{padding:10px}.card h3{font-size:.95rem;margin:0 0 4px}.ta{color:var(--mu);font-size:.82rem}
+.badge{position:absolute;top:8px;left:8px;background:var(--ok);color:#fff;font-size:.75rem;padding:3px 8px;border-radius:6px}
+.price{font-weight:700;font-size:1.05rem}.old{color:var(--mu);text-decoration:line-through;font-size:.85rem;margin-left:6px}
+.stars{color:#f59e0b;letter-spacing:1px}
+.det{display:grid;grid-template-columns:1fr 1fr;gap:20px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px}
+.det img{width:100%;border-radius:10px;object-fit:cover;aspect-ratio:1}
 @media(max-width:700px){.det{grid-template-columns:1fr}}
-table{width:100%;border-collapse:collapse}td{padding:9px 7px;border-bottom:1px solid var(--bd);vertical-align:top}td:first-child{color:var(--mu);width:40%}
-.sec{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:18px;margin-top:14px}
-.sec h3{margin-top:0}.rv{border-bottom:1px solid var(--bd);padding:10px 0}
-.modal{position:fixed;inset:0;background:#2a214566;display:none;align-items:center;justify-content:center;z-index:20;padding:10px}
-.modal.on{display:flex}.mb{background:var(--card);border-radius:22px;padding:20px;width:100%;max-width:520px;max-height:92vh;overflow:auto}
+table{width:100%;border-collapse:collapse}td{padding:7px;border-bottom:1px solid var(--bd);vertical-align:top}td:first-child{color:var(--mu);width:40%}
+.sec{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-top:14px}
+.rv{border-bottom:1px solid var(--bd);padding:10px 0}
+.modal{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;z-index:20;padding:10px}
+.modal.on{display:flex}.mb{background:var(--card);border-radius:12px;padding:18px;width:100%;max-width:520px;max-height:92vh;overflow:auto}
 .mb label,.lb{display:block;margin:8px 0 3px;font-size:.85rem;color:var(--mu)}
-.star-in span{font-size:1.9rem;cursor:pointer;color:#cfc7de}.star-in span.on{color:#c9993a}
-.row{display:flex;gap:8px}.row>*{flex:1}.adm{display:flex;gap:6px;margin-top:8px}.adm .btn{padding:5px 12px;font-size:.8rem}
-.err{color:#b42318;font-size:.85rem}.warn{background:#f6e7c1;border:1px solid #d9b45a;border-radius:12px;padding:10px;margin-bottom:12px;font-size:.85rem}
-#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--pr);color:#fff;padding:10px 18px;border-radius:999px;display:none;z-index:30}
-pre{white-space:pre-wrap;font-size:.8rem;background:var(--bg);padding:8px;border-radius:10px}
-footer{text-align:center;color:var(--mu);font-size:.85rem;padding:24px 12px}
+.star-in span{font-size:1.9rem;cursor:pointer;color:#999}.star-in span.on{color:#f59e0b}
+.row{display:flex;gap:8px}.row>*{flex:1}.adm{display:flex;gap:6px;margin-top:8px}.adm .btn{padding:5px 10px;font-size:.8rem}
+.err{color:#dc2626;font-size:.85rem}.warn{background:#f59e0b22;border:1px solid #f59e0b;border-radius:8px;padding:10px;margin-bottom:12px;font-size:.85rem}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:8px;display:none;z-index:30}
+pre{white-space:pre-wrap;font-size:.8rem;background:#8882;padding:8px;border-radius:8px}
 </style>
 </head>
 <body>
@@ -63,7 +50,6 @@ footer{text-align:center;color:var(--mu);font-size:.85rem;padding:24px 12px}
   <button class="btn" id="authBtn" onclick="authClick()">Admin login</button>
 </header>
 <div class="wrap" id="app">Loading...</div>
-<footer>© Saravana Super Store</footer>
 
 <div class="modal" id="loginM"><div class="mb">
   <h3>Admin login</h3>
@@ -155,15 +141,11 @@ function showHome(){
   const list=products.filter(p=>{
     const t=[v(p,'name'),v(p,'name_ta'),v(p,'brand')].join(' ').toLowerCase();
     return t.includes(q.toLowerCase())&&(!cat||v(p,'category')===cat)});
-  const maxD=Math.max(0,...products.map(p=>Number(v(p,'discount')||0)));
-  $('app').innerHTML=`<section class="hero"><div class="big"><div><h2>Shop smart. Live better.</h2><p>Quality products at the best prices from Saravana Super Store.</p><a class="btn" href="#" onclick="document.getElementById('s').scrollIntoView({behavior:'smooth'});return false">Explore products</a></div><div class="orb"><i></i></div></div>
-  <div class="mini acc"><b>${maxD>0?'Up to '+maxD+'% off':'Great prices'}</b><span>Today's best offers</span></div>
-  <div class="mini"><b>${products.length}</b><span>Products in store</span></div></section>
-  <div class="bar"><input id="s" placeholder="Search products / தேடுங்கள்..." value="${esc(q)}"></div>
-  <div class="chips"><button class="chip ${cat?'':'on'}" data-c="">All</button>${cats.map(c=>`<button class="chip ${c===cat?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+  $('app').innerHTML=`<div class="bar"><input id="s" placeholder="Search products / தேடுங்கள்..." value="${esc(q)}">
+  <select id="c"><option value="">All categories</option>${cats.map(c=>`<option ${c===cat?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
   <div class="grid">${list.map(card).join('')||'<p>No products found.</p>'}</div>`;
   $('s').oninput=e=>{q=e.target.value;const pos=e.target.selectionStart;showHome();$('s').focus();$('s').setSelectionRange(pos,pos)};
-  document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{cat=b.dataset.c;showHome()});
+  $('c').onchange=e=>{cat=e.target.value;showHome()};
 }
 function card(p){
   const d=Number(v(p,'discount')||0),img=v(p,'image_url');
