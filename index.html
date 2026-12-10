@@ -188,4 +188,137 @@ function card(p){
   ${img?`<img loading="lazy" src="${esc(img)}" alt="${esc(v(p,'name'))}">`:`<img loading="lazy" src="${categoryImage(v(p,'category'))}" alt="${esc(v(p,'name'))}">`}
   <div class="in"><h3>${esc(v(p,'name'))}</h3><div class="ta">${esc(v(p,'name_ta'))}</div>
   <div><span class="price">${inr(final(p))}</span>${d>0?`<span class="old">${inr(v(p,'price'))}</span>`:''}</div>
-  ${user?`<div class="adm" onclick="event.stopPropagation()"><button class="btn" onclick="openForm('${esc(p[ID])}')">Edit</button
+  ${user?`<div class="adm" onclick="event.stopPropagation()"><button class="btn" onclick="openForm('${esc(p[ID])}')">Edit</button><button class="btn alt" onclick="delProduct('${esc(p[ID])}')">Delete</button></div>`:''}
+  </div></div>`;
+}
+function specRows(s){
+  if(!s)return '<p class="ta">No specifications added.</p>';
+  let o=s;if(typeof s==='string'){try{o=JSON.parse(s)}catch{o=null}}
+  let rows;
+  if(o&&typeof o==='object')rows=Object.entries(o);
+  else rows=String(s).split('\n').filter(x=>x.trim()).map(l=>{const i=l.indexOf(':');return i<0?[l,'']:[l.slice(0,i),l.slice(i+1)]});
+  return '<table>'+rows.map(([k,x])=>`<tr><td>${esc(String(k).trim())}</td><td>${esc(String(x).trim())}</td></tr>`).join('')+'</table>';
+}
+function showProduct(id){
+  const p=products.find(x=>String(x[ID])===String(id));
+  if(!p){$('app').innerHTML='<p>Product not found. <a href="#">Back</a></p>';return}
+  const d=Number(v(p,'discount')||0),img=v(p,'image_url'),st=v(p,'stock');
+  $('app').innerHTML=`<p><a href="#" style="color:var(--pr)">← Back to products</a></p>
+  <div class="det"><div>${img?`<img src="${esc(img)}" alt="${esc(v(p,'name'))}">`:`<img src="${categoryImage(v(p,'category'))}" alt="${esc(v(p,'name'))}">`}</div>
+  <div><h2 style="margin:0">${esc(v(p,'name'))}</h2><div class="ta">${esc(v(p,'name_ta'))}</div>
+  <p class="ta">${esc(v(p,'brand')?'Brand: '+v(p,'brand'):'')} ${esc(v(p,'category')?'• '+v(p,'category'):'')}</p>
+  <div id="avg" class="stars"></div>
+  <p><span class="price" style="font-size:1.6rem">${inr(final(p))}</span>${d>0?`<span class="old">${inr(v(p,'price'))}</span> <b style="color:var(--ok)">${d}% off</b>`:''}</p>
+  ${st==null?'':Number(st)<=0?'<p><b class="err">Out of stock</b></p>':'<p><b style="color:var(--ok)">In stock</b></p>'}
+  <p>🛡️ <b>Warranty:</b> ${esc(v(p,'warranty')||'No warranty information')}</p>
+  <p>${esc(v(p,'description'))}</p></div></div>
+  <div class="sec"><h3>Specifications</h3>${specRows(v(p,'specifications'))}</div>
+  <div class="sec"><h3>Customer reviews</h3><div id="rvs">Loading...</div></div>
+  <div class="sec"><h3>Write a review / feedback</h3>
+    <span class="lb">Your name</span><input id="rName" maxlength="60">
+    <span class="lb">Rating</span><div class="star-in" id="rStars">${[1,2,3,4,5].map(i=>`<span data-v="${i}">★</span>`).join('')}</div>
+    <span class="lb">Feedback</span><textarea id="rText" rows="3" maxlength="1000"></textarea>
+    <p class="err" id="rErr"></p>
+    <button class="btn" onclick="submitReview('${esc(p[ID])}')">Submit review</button></div>`;
+  window._rating=0;
+  document.querySelectorAll('#rStars span').forEach(s=>s.onclick=()=>{window._rating=+s.dataset.v;
+    document.querySelectorAll('#rStars span').forEach(x=>x.classList.toggle('on',+x.dataset.v<=window._rating))});
+  loadReviews(p[ID]);
+}
+async function loadReviews(pid){
+  const {data,error}=await sb.from('reviews').select('*').eq('product_id',String(pid)).order('created_at',{ascending:false});
+  if(error){$('rvs').innerHTML='<p class="err">Reviews unavailable: '+esc(error.message)+'</p><p class="ta">Run setup.sql in Supabase to create the reviews table.</p>';$('avg').innerHTML='';return}
+  if(!data.length){$('rvs').innerHTML='<p class="ta">No reviews yet. Be the first!</p>';$('avg').innerHTML='<span class="ta">No ratings yet</span>';return}
+  const avg=data.reduce((a,r)=>a+r.rating,0)/data.length;
+  $('avg').innerHTML=`${stars(avg)} <span class="ta">${avg.toFixed(1)} (${data.length} review${data.length>1?'s':''})</span>`;
+  $('rvs').innerHTML=data.map(r=>`<div class="rv"><b>${esc(r.user_name)}</b> <span class="stars">${stars(r.rating)}</span>
+   <span class="ta"> ${new Date(r.created_at).toLocaleDateString('en-IN')}</span><div>${esc(r.comment)}</div>
+   ${user?`<button class="btn alt" style="padding:3px 8px;font-size:.75rem" onclick="delReview(${r.id},'${esc(pid)}')">Delete</button>`:''}</div>`).join('');
+}
+async function submitReview(pid){
+  const name=$('rName').value.trim(),text=$('rText').value.trim(),rating=window._rating;
+  if(!name||!rating||!text){$('rErr').textContent='Please enter name, rating and feedback.';return}
+  const {error}=await sb.from('reviews').insert({product_id:String(pid),user_name:name,rating,comment:text});
+  if(error){$('rErr').textContent=error.message;return}
+  toast('Thank you for your review!');showProduct(pid);
+}
+async function delReview(id,pid){
+  if(!confirm('Delete this review?'))return;
+  const {error}=await sb.from('reviews').delete().eq('id',id);
+  error?toast(error.message):loadReviews(pid);
+}
+/* ---------- Admin ---------- */
+function authClick(){
+  if(user){sb.auth.signOut().then(()=>toast('Logged out'))}
+  else{$('lErr').textContent='';$('loginM').classList.add('on')}
+}
+async function login(){
+  const {error}=await sb.auth.signInWithPassword({email:$('lEmail').value.trim(),password:$('lPass').value});
+  if(error){$('lErr').textContent=error.message;return}
+  closeM('loginM');toast('Welcome, admin');
+}
+function openForm(id){
+  const p=id?products.find(x=>String(x[ID])===String(id)):{};
+  $('fTitle').textContent=id?'Edit product':'Add product';$('fId').value=id||'';
+  FIELDS.filter(f=>f!=='image_url').forEach(f=>{
+    const el=$('f_'+f),val=COL[f]?p[COL[f]]:'';
+    el.disabled=!COL[f];
+    el.value=(val&&typeof val==='object')?Object.entries(val).map(([k,x])=>k+': '+x).join('\n'):(val??'');
+  });
+  $('fWarn').innerHTML=MISSING.length?`<div class="warn">These columns are missing in your products table, so they are skipped: <b>${MISSING.join(', ')}</b>. Run setup.sql to add them.</div>`:'';
+  $('fImg').value='';$('fImg').disabled=!!MISSING.includes('image_url');$('fErr').textContent='';
+  $('formM').classList.add('on');
+}
+async function saveProduct(){
+  const btn=$('fSave');btn.disabled=true;$('fErr').textContent='';
+  try{
+    const row={};
+    FIELDS.filter(f=>f!=='image_url'&&COL[f]).forEach(f=>{
+      let val=$('f_'+f).value.trim();
+      if(['price','discount','stock'].includes(f))val=val===''?(f==='stock'?null:0):Number(val);
+      row[COL[f]]=val;
+    });
+    if(!row[COL.name])throw new Error('Product name is required');
+    const f=$('fImg').files[0];
+    if(f&&COL.image_url){
+      const path=Date.now()+'-'+f.name.replace(/[^\w.\-]/g,'_');
+      const up=await sb.storage.from(BUCKET).upload(path,f);
+      if(up.error)throw new Error('Image upload failed: '+up.error.message+' (run setup.sql to create the bucket)');
+      row[COL.image_url]=sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+    }
+    const id=$('fId').value;
+    const r=id?await sb.from('products').update(row).eq(ID,id).select():await sb.from('products').insert(row).select();
+    if(r.error)throw r.error;
+    if(id&&!r.data.length)throw new Error('Nothing was updated. You are probably not logged in as the admin, or the update policy blocks it.');
+    closeM('formM');toast('Saved');await load();route();
+  }catch(e){$('fErr').textContent=e.message||String(e)}
+  btn.disabled=false;
+}
+async function delProduct(id){
+  if(!confirm('Delete this product?'))return;
+  const r=await sb.from('products').delete().eq(ID,id).select();
+  if(r.error){toast(r.error.message);return}
+  if(!r.data.length){toast('Not deleted: admin permission missing');return}
+  toast('Deleted');await load();route();
+}
+/* ---------- Connection check ---------- */
+async function runCheck(){
+  $('chkM').classList.add('on');$('chkOut').textContent='Running...';
+  const out=[],ok=(b,t)=>out.push((b?'✅ ':'❌ ')+t);
+  const {data:{session}}=await sb.auth.getSession();
+  ok(!!session,'Admin session: '+(session?session.user.email:'not logged in'));
+  const a=await sb.from('products').select('*').limit(1);
+  ok(!a.error,'Read products: '+(a.error?a.error.message:'OK'));
+  await load();
+  ok(!MISSING.length,'Product columns: '+(MISSING.length?'missing '+MISSING.join(', '):'all found'));
+  out.push('   Using: '+Object.entries(COL).map(([k,x])=>k+'→'+x).join(', '));
+  const b=await sb.from('reviews').select('id').limit(1);
+  ok(!b.error,'Reviews table: '+(b.error?b.error.message:'OK'));
+  const c=await sb.storage.from(BUCKET).list('',{limit:1});
+  ok(!c.error,'Storage bucket "'+BUCKET+'": '+(c.error?c.error.message:'OK'));
+  $('chkOut').innerHTML='<pre>'+esc(out.join('\n'))+'</pre>';
+}
+init();
+</script>
+</body>
+</html>
